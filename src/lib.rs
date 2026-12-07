@@ -145,11 +145,12 @@ mod tests {
         test_decode("3.14", 3.14_f32).await;
         test_decode("-1.414e4", -1.414e4_f64).await;
 
-        test_encode_value(2e2_f32, "200").await;
-        test_encode_value(-2e3, "-2000").await;
+        test_encode_value(2e2_f32, "200.0").await;
+        test_encode_value(-2e3, "-2000.0").await;
         #[allow(clippy::approx_constant)]
         test_encode_value(3.14_f32, "3.140000104904175").await;
-        test_encode_value(-1.414e4_f64, "-14140").await;
+
+        test_encode_value(-1.414e4_f64, "-14140.0").await;
 
         test_decode("\t\r\n\" hello world \"", " hello world ".to_string()).await;
         test_encode_value("hello world", "\"hello world\"").await;
@@ -237,7 +238,7 @@ mod tests {
         }
 
         let encoded = String::from_utf8(buf).unwrap();
-        assert_eq!(&encoded, "[0.000001,123.4,3]");
+        assert_eq!(&encoded, "[1e-6,123.4,3.0]");
 
         let decoded: TestArray = decode(
             (),
@@ -287,7 +288,8 @@ mod tests {
             [10e-6, 1.23, 4e-3, -3.45],
         )
         .await;
-        test_encode_value(&[10e-6, 1.23, 4e-3, -3.45], "[0.00001,1.23,0.004,-3.45]").await;
+
+        test_encode_value(&[10e-6, 1.23, 4e-3, -3.45], "[1e-5,1.23,0.004,-3.45]").await;
 
         test_decode(
             "[\"one\", \"two\", \"three\"]",
