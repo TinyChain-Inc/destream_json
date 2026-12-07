@@ -266,14 +266,7 @@ impl<'en> en::Encoder<'en> for Encoder {
 
     #[inline]
     fn encode_f32(self, v: f32) -> Result<Self::Ok, Self::Error> {
-        if v.is_nan() || v.is_infinite() {
-            Err(en::Error::custom(format!(
-                "JSON encoding does not support floating-point value {}",
-                v
-            )))
-        } else {
-            encode_fmt(f64::from(v))
-        }
+        self.encode_f64(f64::from(v))
     }
 
     #[inline]
@@ -284,7 +277,8 @@ impl<'en> en::Encoder<'en> for Encoder {
                 v
             )))
         } else {
-            encode_fmt(v)
+            // Preserve the floating-point family when decoding an integral value.
+            encode_fmt(format_args!("{v:?}"))
         }
     }
 
